@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lotteria di Natale - Reparto Ospedaliero</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google: Inter e Playfair Display per un tocco festivo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        xmas: {
+                            red: '#B91C1C',
+                            darkred: '#7F1D1D',
+                            green: '#15803D',
+                            darkgreen: '#14532D',
+                            gold: '#D97706',
+                            lightgold: '#FEF3C7',
+                            cream: '#FDFBF7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Stili personalizzati e animazioni festive */
+        body {
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#e5e0d8 1px, transparent 1px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        /* Animazione leggera fiocchi di neve sullo sfondo */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(185, 28, 28, 0.12);
+            user-select: none;
+            pointer-events: none;
+            z-index: 0;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-5vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        /* Animazione pulsante Gira la Ruota */
+        @keyframes pulse-gold {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 14px rgba(217, 119, 6, 0);
+            }
+        }
+
+        .btn-spin-pulse {
+            animation: pulse-gold 2s infinite;
+        }
+
+        /* Scrollbar personalizzata */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1ede4;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Stili per la stampa dell'Albo d'Oro */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-winners, #printable-winners * {
+                visibility: visible;
+            }
+            #printable-winners {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col relative">
+
+    <!-- Contenitore Fiocchi di Neve Animati -->
+    <div id="snow-container" aria-hidden="true"></div>
+
+    <!-- Canvas per Coriandoli Celebrazione -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- HEADER PRINCIPALE -->
+    <header class="relative z-10 bg-gradient-to-r from-xmas-darkred via-xmas-red to-xmas-darkred text-white shadow-lg border-b-4 border-amber-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Titolo e Icona Reparto -->
+                <div class="flex items-center gap-3.5">
+                    <div class="bg-white/15 backdrop-blur-sm p-2.5 rounded-2xl border border-amber-300/40 shadow-inner flex items-center justify-center shrink-0">
+                        <!-- Icona SVG Stetoscopio + Cuore Natalizio -->
+                        <svg class="w-9 h-9 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+                            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+                            <circle cx="20" cy="10" r="2" fill="#FCD34D"/>
+                            <path d="M12 6.5c-.6-.8-1.8-.8-2.4 0-.6.7-.5 1.8.1 2.4L12 11l2.3-2.1c.6-.6.7-1.7.1-2.4-.6-.8-1.8-.8-2.4 0Z" fill="#FCA5A5" stroke="none"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider bg-amber-400 text-xmas-darkred px-2 py-0.5 rounded-full">Edizione Natalizia</span>
+                            <span class="text-xs text-red-100 hidden sm:inline">🎄 Solidarietà & Festa di Reparto</span>
+                        </div>
+                        <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow-sm">
+                            Lotteria di Natale
+                        </h1>
+                        <p id="header-dept-name" class="text-sm text-amber-200 font-medium truncate max-w-md">
+                            Reparto di Pediatria e Neonatologia
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Controlli Audio e Riepilogo Rapido -->
+                <div class="flex flex-wrap items-center gap-2.5 self-start md:self-center">
+                    <!-- Badge Ricavato -->
+                    <div class="bg-black/25 px-3.5 py-2 rounded-xl border border-white/15 text-xs sm:text-sm flex items-center gap-2">
+                        <span class="text-amber-300 font-bold">🎟️ <span id="header-sold-count">0</span>/<span id="header-total-count">100</span></span>
+                        <span class="text-white/40">|</span>
+                        <span class="text-emerald-300 font-bold">💶 <span id="header-revenue">0,00 €</span></span>
+                    </div>
+
+                    <!-- Badge Countdown Estrazione -->
+                    <div id="header-countdown-badge" class="bg-amber-400/20 px-3.5 py-2 rounded-xl border border-amber-300/40 text-xs sm:text-sm flex items-center gap-2" title="Tempo mancante all'estrazione programmata">
+                        <span>⏳</span>
+                        <span id="header-countdown-text" class="font-bold text-amber-200">Data non impostata</span>
+                    </div>
+
+                    <!-- Pulsante Musica Natalizia -->
+                    <button id="toggle-music-btn" onclick="toggleChristmasMusic()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold text-xs sm:text-sm transition shadow-md active:scale-95" title="Attiva o disattiva la melodia natalizia di sottofondo">
+                        <span id="music-icon">🔇</span>
+                        <span id="music-label">Musica Off</span>
+                    </button>
+
+                    <!-- Pulsante Effetti Sonori -->
+                    <button id="toggle-sfx-btn" onclick="toggleSfx()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition border border-white/20" title="Attiva/Disattiva effetti sonori ruota">
+                        <span id="sfx-icon">🔊</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BARRA DI NAVIGAZIONE A 3 SCHEDE -->
+            <nav class="mt-5 flex space-x-2 overflow-x-auto pb-1" role="tablist">
+                <button id="tab-btn-config" onclick="switchTab('config')" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm transition-all bg-white text-xmas-darkred shadow-md">
+                    <span>🎁</span>
+                    <span>1. Configurazione Premi</span>
+                </button>
+                <button id="tab-btn-tickets" onclick="switchTab('tickets')" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm transition-all bg-white/15 text-white hover:bg-white/25">
+                    <span>🎟️</span>
+                    <span>2. Gestione Biglietti</span>
+                </button>
+                <button id="tab-btn-draw" onclick="switchTab('draw')" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm transition-all bg-white/15 text-white hover:bg-white/25">
+                    <span>🎡</span>
+                    <span>3. Estrazione Finale</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- SEZIONE 1: CONFIGURAZIONE PREMI E IMPOSTAZIONI REPARTO                -->
+        <!-- ===================================================================== -->
+        <section id="section-config" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Colonna Sinistra: Impostazioni Generali Reparto -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-amber-200/80 p-6">
+                        <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                            <span class="text-2xl">🏥</span>
+                            <h2 class="text-lg font-bold text-slate-800">Impostazioni Reparto & Biglietti</h2>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Nome del Reparto Ospedaliero</label>
+                                <input type="text" id="input-dept-name" placeholder="Es. Reparto di Cardiologia / Pronto Soccorso" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-xmas-red focus:border-xmas-red outline-none transition text-sm"
+                                    onchange="updateGeneralSettings()">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">Numero Totale Biglietti</label>
+                                    <input type="number" id="input-total-tickets" min="5" max="1000" step="1"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-xmas-red focus:border-xmas-red outline-none transition text-sm"
+                                        onchange="updateTicketCount()">
+                                    <p class="text-xs text-slate-500 mt-1">Da 5 a 1000 biglietti</p>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-1">Costo Singolo Biglietto (€)</label>
+                                    <input type="number" id="input-ticket-price" min="0" max="500" step="0.50"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-xmas-red focus:border-xmas-red outline-none transition text-sm"
+                                        onchange="updateGeneralSettings()">
+                                    <p class="text-xs text-slate-500 mt-1">0 € se gratuito</p>
+                                </div>
+                            </div>
+
+                            <!-- Data e Ora dell'Estrazione + Countdown -->
+                            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="input-draw-datetime" class="block text-sm font-semibold text-slate-800">
+                                        📅 Data e Ora dell'Estrazione
+                                    </label>
+                                    <button type="button" onclick="clearDrawDate()" class="text-xs text-slate-500 hover:text-red-600 underline">
+                                        Rimuovi data
+                                    </button>
+                                </div>
+                                <input type="datetime-local" id="input-draw-datetime"
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-xmas-red focus:border-xmas-red outline-none transition text-sm"
+                                    onchange="updateDrawDate()">
+                                <div id="config-countdown-display" class="text-xs font-bold text-xmas-darkred flex flex-wrap items-center gap-1.5">
+                                    <span>⏳</span>
+                                    <span id="config-countdown-text">Nessuna data di estrazione impostata</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <label class="flex items-start gap-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 cursor-pointer">
+                                    <input type="checkbox" id="input-allow-multiple-wins" class="mt-1 w-4 h-4 text-xmas-red rounded focus:ring-xmas-red" onchange="updateGeneralSettings()">
+                                    <div class="text-sm">
+                                        <span class="font-semibold text-slate-800 block">Consenti vincite multiple allo stesso biglietto</span>
+                                        <span class="text-xs text-slate-600">Se disattivato (consigliato), un biglietto estratto viene rimosso dalla ruota per i premi successivi.</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box Backup & Ripristino -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="text-xl">💾</span>
+                            <h3 class="text-base font-bold text-slate-800">Salvataggio & Sicurezza Dati</h3>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                            Tutti i dati vengono salvati automaticamente sul browser in uso. Puoi esportare un file di backup per trasferire la lotteria sul PC della sala riunioni il giorno dell'estrazione.
+                        </p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="exportDataJSON()" class="flex-1 min-w-[130px] py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                                <span>⬇️</span> Esporta Backup (.json)
+                            </button>
+                            <label class="flex-1 min-w-[130px] py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer border border-slate-300">
+                                <span>⬆️</span> Importa Backup
+                                <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDataJSON(event)">
+                            </label>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex justify-end">
+                            <button onclick="openResetModal()" class="text-xs text-red-600 hover:text-red-800 font-medium underline">
+                                Azzera tutti i dati e ricomincia
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: Lista Dinamica dei Premi -->
+                <div class="lg:col-span-7">
+                    <div class="bg-white rounded-2xl shadow-sm border border-amber-200/80 p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">🎁</span>
+                                <div>
+                                    <h2 class="text-lg font-bold text-slate-800">Elenco Premi in Palio</h2>
+                                    <p class="text-xs text-slate-500">Ordina i premi dal 1° Premio a scendere. Puoi riordinarli con le frecce.</p>
+                                </div>
+                            </div>
+                            <button onclick="openPrizeModal()" class="px-4 py-2 bg-xmas-green hover:bg-xmas-darkgreen text-white rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto">
+                                <span>➕</span> Aggiungi Premio
+                            </button>
+                        </div>
+
+                        <!-- Lista Premi -->
+                        <div id="prizes-list-container" class="space-y-3">
+                            <!-- Popolato via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEZIONE 2: GESTIONE BIGLIETTI E PARTECIPANTI                          -->
+        <!-- ===================================================================== -->
+        <section id="section-tickets" class="hidden space-y-6">
+            <!-- Barra Statistiche e Strumenti -->
+            <div class="bg-white rounded-2xl shadow-sm border border-amber-200/80 p-5">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                        <span class="text-xs font-semibold text-slate-500 uppercase">Totale Biglietti</span>
+                        <div id="stat-total" class="text-2xl font-extrabold text-slate-800 mt-0.5">100</div>
+                    </div>
+                    <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200">
+                        <span class="text-xs font-semibold text-emerald-700 uppercase">Biglietti Venduti</span>
+                        <div id="stat-sold" class="text-2xl font-extrabold text-emerald-800 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200">
+                        <span class="text-xs font-semibold text-amber-700 uppercase">Disponibili</span>
+                        <div id="stat-available" class="text-2xl font-extrabold text-amber-800 mt-0.5">100</div>
+                    </div>
+                    <div class="bg-red-50 p-3.5 rounded-xl border border-red-200">
+                        <span class="text-xs font-semibold text-xmas-red uppercase">Fondo Raccolto</span>
+                        <div id="stat-revenue" class="text-2xl font-extrabold text-xmas-darkred mt-0.5">0,00 €</div>
+                    </div>
+                </div>
+
+                <!-- Ricerca, Filtri e Azioni Rapide -->
+                <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                    <div class="relative flex-1">
+                        <span class="absolute inset-y-0 left-3 flex items-center text-slate-400">🔍</span>
+                        <input type="text" id="ticket-search-input" oninput="renderTicketsGrid()" placeholder="Cerca per numero biglietto (es. 042) o nome collega (es. Dott. Rossi)..." 
+                            class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-xmas-red focus:border-xmas-red outline-none text-sm">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="ticket-filter-select" onchange="renderTicketsGrid()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium text-slate-700 outline-none">
+                            <option value="all">Tutti i biglietti</option>
+                            <option value="available">Solo Disponibili</option>
+                            <option value="sold">Solo Venduti</option>
+                        </select>
+
+                        <span id="organizer-ticket-actions" class="flex flex-wrap items-center gap-2">
+                            <button onclick="openBulkAssignModal()" class="px-4 py-2.5 bg-xmas-red hover:bg-xmas-darkred text-white rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-1.5">
+                                <span>🎟️</span> Assegnazione Multipla
+                            </button>
+
+                            <button onclick="openWhatsAppModal()" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-1.5">
+                                <span>💬</span> Messaggio WhatsApp
+                            </button>
+                        </span>
+
+                        <button onclick="copyReadOnlyTicketsLink()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-xl text-sm font-bold transition shadow-sm flex items-center gap-1.5" title="Copia un link di sola lettura per visualizzare i biglietti su WhatsApp">
+                            <span>🔗</span> Link Sola Visione
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner Modalità Sola Visione -->
+            <div id="readonly-tickets-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                <div class="flex items-start sm:items-center gap-3">
+                    <span class="text-2xl shrink-0">👁️</span>
+                    <div>
+                        <p class="text-sm font-bold text-xmas-darkred">Modalità Sola Visione Biglietti attiva</p>
+                        <p class="text-xs text-slate-700">Puoi consultare i numeri liberi e assegnati senza modificare i dati. Per prenotare un biglietto, scrivi all'organizzatore su WhatsApp.</p>
+                    </div>
+                </div>
+                <button onclick="exitReadOnlyViewMode()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-slate-800 text-xs font-semibold border border-amber-300 transition shrink-0 self-start sm:self-auto">
+                    Apri Modalità Completa
+                </button>
+            </div>
+
+            <!-- Griglia Visuale dei Biglietti -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <p id="tickets-helper-text" class="text-xs sm:text-sm text-slate-600">
+                        💡 <strong>Suggerimento:</strong> Clicca su un biglietto libero per assegnarlo subito a un collega del reparto, oppure su uno già venduto per modificarlo o liberarlo.
+                    </p>
+                </div>
+
+                <div id="tickets-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10 gap-2.5">
+                    <!-- Popolato dinamicamente via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEZIONE 3: ESTRAZIONE FINALE CON RUOTA DELLA FORTUNA                  -->
+        <!-- ===================================================================== -->
+        <section id="section-draw" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Colonna Sinistra: Controlli Estrazione e Ruota (7 colonne) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border-2 border-amber-300/80 p-5 sm:p-6 flex flex-col items-center">
+                    
+                    <!-- Selettore Premio in Palio -->
+                    <div class="w-full max-w-lg mb-5">
+                        <!-- Box Countdown nella Scheda Estrazione -->
+                        <div id="draw-countdown-box" class="mb-4 p-3 rounded-2xl bg-gradient-to-r from-xmas-darkred/5 via-amber-100/80 to-xmas-green/10 border border-amber-300/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-800">
+                                <span>🗓️</span>
+                                <span id="draw-scheduled-date-label">Data estrazione non impostata</span>
+                            </div>
+                            <div id="draw-countdown-timer" class="text-xs sm:text-sm font-extrabold text-xmas-darkred bg-white/90 px-3 py-1 rounded-xl border border-amber-300 shadow-2xs text-center">
+                                --
+                            </div>
+                        </div>
+
+                        <label class="block text-xs font-bold uppercase tracking-wider text-xmas-darkred mb-1.5 text-center">
+                            🎯 Seleziona il Premio da Estrarre Ora
+                        </label>
+                        <select id="draw-prize-select" onchange="updateSelectedPrizeBanner()" class="w-full px-4 py-3 rounded-xl border-2 border-amber-400 bg-amber-50/60 text-slate-900 font-bold text-sm sm:text-base focus:ring-2 focus:ring-xmas-red outline-none shadow-sm">
+                            <!-- Popolato via JS -->
+                        </select>
+
+                        <!-- Banner Premio Selezionato -->
+                        <div id="current-prize-banner" class="mt-3 p-3.5 rounded-xl bg-gradient-to-r from-red-50 via-amber-50 to-red-50 border border-amber-200 flex items-center gap-3">
+                            <span id="banner-prize-icon" class="text-3xl">🎁</span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span id="banner-prize-rank" class="text-xs font-extrabold uppercase px-2 py-0.5 rounded bg-xmas-red text-white">1° Premio</span>
+                                    <span id="banner-prize-status" class="text-xs font-semibold text-emerald-700">Pronto per l'estrazione</span>
+                                </div>
+                                <h3 id="banner-prize-title" class="font-bold text-slate-900 text-base truncate mt-0.5">Cesto Natalizio Gourmet</h3>
+                                <p id="banner-prize-desc" class="text-xs text-slate-600 truncate">Con panettone artigianale e spumante</p>
+                            </div>
+                        </div>
+
+                        <!-- Banner Celebrativo di Chiusura Sorteggio -->
+                        <div id="draw-completed-banner" class="hidden mt-3 p-4 rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-xmas-darkgreen text-white border-2 border-amber-400 shadow-lg text-center">
+                            <div class="text-2xl mb-1">🎄🏆✨</div>
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-amber-300">
+                                🎄 Sorteggio Concluso! Tutti i premi previsti sono stati assegnati 🎄
+                            </h3>
+                            <p id="draw-completed-summary" class="text-xs sm:text-sm text-emerald-100 mt-1">
+                                Tutti i premi in palio hanno trovato il loro vincitore.
+                            </p>
+                            <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+                                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                                    <span>🖨️</span> Stampa Albo d'Oro
+                                </button>
+                                <button onclick="openResetDrawsModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm border border-white/25 transition flex items-center gap-1.5">
+                                    <span>↺</span> Ripeti Estrazioni
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contenitore Canvas Ruota della Fortuna -->
+                    <div class="relative w-full max-w-[440px] aspect-square flex items-center justify-center my-2">
+                        <!-- Indicatore / Freccia Superiore Fissa -->
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none drop-shadow-md">
+                            <svg width="44" height="48" viewBox="0 0 44 48" fill="none">
+                                <path d="M22 46L4 12C2.5 8 5.5 3 10 3H34C38.5 3 41.5 8 40 12L22 46Z" fill="#F59E0B" stroke="#7F1D1D" stroke-width="3"/>
+                                <circle cx="22" cy="13" r="5" fill="#FFFBEB"/>
+                            </svg>
+                        </div>
+
+                        <!-- Canvas della Ruota -->
+                        <canvas id="wheel-canvas" class="w-full h-full rounded-full shadow-2xl"></canvas>
+
+                        <!-- Bottone Centrale "GIRA" -->
+                        <button id="spin-wheel-btn" onclick="spinWheel()" class="absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-300 via-amber-500 to-amber-600 border-4 border-white text-xmas-darkred font-black text-base sm:text-lg tracking-wider shadow-xl hover:scale-105 active:scale-95 transition flex flex-col items-center justify-center btn-spin-pulse">
+                            <span id="spin-btn-main-text">GIRA!</span>
+                            <span id="spin-btn-sub-text" class="text-[10px] font-bold uppercase text-red-950">Estrai</span>
+                        </button>
+                    </div>
+
+                    <!-- Barra Stato Conclusivo Sotto la Ruota -->
+                    <div id="draw-status-footer" class="mt-4 text-center space-y-2">
+                        <p id="wheel-participants-info" class="text-xs sm:text-sm font-medium text-slate-600">
+                            Biglietti idonei sulla ruota: <strong class="text-xmas-green">0</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: Albo d'Oro dei Vincitori (5 colonne) -->
+                <div id="printable-winners" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-amber-200/80 p-6">
+                    <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-2xl">🏆</span>
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800">Albo d'Oro Vincitori</h2>
+                                <p id="print-dept-subtitle" class="text-xs text-slate-500">Risultati ufficiali estrazione</p>
+                            </div>
+                        </div>
+                        <button onclick="window.print()" class="no-print px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 border border-slate-300" title="Stampa o salva in PDF i risultati">
+                            <span>🖨️</span> Stampa
+                        </button>
+                    </div>
+
+                    <!-- Lista dei Premi e Vincitori -->
+                    <div id="winners-board-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                        <!-- Popolato via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 text-center py-4 text-xs text-slate-500 border-t border-slate-200/60 bg-white/60 backdrop-blur-sm mt-8">
+        🎄 Creato con affetto per il personale sanitario • Buone Feste e Buon Turno! 🩺✨
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODALI INTERATTIVI (Senza alert/confirm nativi)                       -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. MODALE AGGIUNGI / MODIFICA PREMIO -->
+    <div id="prize-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-amber-200 animate-fade-in">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                <h3 id="prize-modal-title" class="text-lg font-bold text-slate-800">Aggiungi Nuovo Premio</h3>
+                <button onclick="closeModal('prize-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+            <input type="hidden" id="prize-edit-id">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Icona Premio</label>
+                    <div class="grid grid-cols-6 gap-2" id="prize-icon-picker">
+                        <button type="button" onclick="selectPrizeIcon('🎁')" class="icon-choice p-2 text-2xl rounded-xl border-2 border-amber-400 bg-amber-50">🎁</button>
+                        <button type="button" onclick="selectPrizeIcon('🍾')" class="icon-choice p-2 text-2xl rounded-xl border border-slate-200 hover:bg-slate-50">🍾</button>
+                        <button type="button" onclick="selectPrizeIcon('🧺')" class="icon-choice p-2 text-2xl rounded-xl border border-slate-200 hover:bg-slate-50">🧺</button>
+                        <button type="button" onclick="selectPrizeIcon('🍰')" class="icon-choice p-2 text-2xl rounded-xl border border-slate-200 hover:bg-slate-50">🍰</button>
+                        <button type="button" onclick="selectPrizeIcon('☕')" class="icon-choice p-2 text-2xl rounded-xl border border-slate-200 hover:bg-slate-50">☕</button>
+                        <button type="button" onclick="selectPrizeIcon('🎄')" class="icon-choice p-2 text-2xl rounded-xl border border-slate-200 hover:bg-slate-50">🎄</button>
+                    </div>
+                    <input type="hidden" id="prize-selected-icon" value="🎁">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Titolo del Premio *</label>
+                    <input type="text" id="prize-title-input" placeholder="Es. Cesto Natalizio Sapori d'Italia" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-xmas-red outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Descrizione (opzionale)</label>
+                    <textarea id="prize-desc-input" rows="2" placeholder="Es. Panettone artigianale, prosecco DOCG, torrone e cioccolato" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-xmas-red outline-none text-sm"></textarea>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2.5">
+                <button onclick="closeModal('prize-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Annulla</button>
+                <button onclick="savePrize()" class="px-5 py-2 rounded-xl bg-xmas-green hover:bg-xmas-darkgreen text-white text-sm font-semibold shadow-sm">Salva Premio</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MODALE ASSEGNAZIONE SINGOLO BIGLIETTO -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-amber-200">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-xmas-red text-white font-bold text-sm" id="modal-ticket-number">#001</span>
+                    <h3 class="text-lg font-bold text-slate-800">Assegna Biglietto</h3>
+                </div>
+                <button onclick="closeModal('ticket-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+            <input type="hidden" id="modal-ticket-id">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nome e Cognome / Qualifica Collega</label>
+                    <input type="text" id="modal-ticket-owner" placeholder="Es. Infermiera Giulia Bianchi" 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-xmas-red outline-none text-sm"
+                        onkeydown="if(event.key==='Enter') saveSingleTicket()">
+                    <p class="text-xs text-slate-500 mt-1">Lascia vuoto e salva per liberare nuovamente il biglietto.</p>
+                </div>
+
+                <!-- Suggerimenti rapidi da nomi già inseriti -->
+                <div id="recent-buyers-container" class="hidden">
+                    <span class="text-xs font-semibold text-slate-500 block mb-1.5">Partecipanti già registrati (clicca per compilare):</span>
+                    <div id="recent-buyers-chips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+                </div>
+            </div>
+            <div class="mt-6 flex items-center justify-between gap-2">
+                <button id="btn-free-ticket" onclick="freeSingleTicket()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold border border-red-200">
+                    Libera Biglietto
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('ticket-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Annulla</button>
+                    <button onclick="saveSingleTicket()" class="px-5 py-2 rounded-xl bg-xmas-green hover:bg-xmas-darkgreen text-white text-sm font-semibold shadow-sm">Conferma</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MODALE ASSEGNAZIONE MULTIPLA CONSECUTIVA -->
+    <div id="bulk-ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-amber-200">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-800">🎟️ Assegnazione Multipla Biglietti</h3>
+                <button onclick="closeModal('bulk-ticket-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nome e Cognome Acquirente *</label>
+                    <input type="text" id="bulk-owner-input" placeholder="Es. Dott. Marco Verdi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-xmas-red outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Dal Numero</label>
+                        <input type="number" id="bulk-from-input" min="1" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Al Numero</label>
+                        <input type="number" id="bulk-to-input" min="1" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                    <input type="checkbox" id="bulk-skip-sold" checked class="rounded text-xmas-red">
+                    <span>Salta i biglietti già venduti ad altri colleghi</span>
+                </label>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="closeModal('bulk-ticket-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Annulla</button>
+                <button onclick="saveBulkTickets()" class="px-5 py-2 rounded-xl bg-xmas-red hover:bg-xmas-darkred text-white text-sm font-semibold shadow-sm">Assegna Blocco</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MODALE CELEBRAZIONE VINCITORE -->
+    <div id="winner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-md p-4">
+        <div class="bg-gradient-to-b from-white via-amber-50/40 to-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 border-4 border-amber-400 text-center relative overflow-hidden">
+            <div class="text-5xl mb-2 animate-bounce">🎉🎄🏆</div>
+            <span class="inline-block px-3 py-1 rounded-full bg-xmas-red text-white text-xs font-extrabold uppercase tracking-wider mb-2" id="win-modal-rank">
+                1° Premio Estratto!
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mb-4" id="win-modal-prize-title">
+                Cesto Natalizio
+            </h2>
+
+            <!-- Biglietto Vincente -->
+            <div class="bg-gradient-to-r from-xmas-darkred via-xmas-red to-xmas-darkred text-white rounded-2xl p-5 shadow-lg border-2 border-amber-300 my-4">
+                <div class="text-xs uppercase tracking-widest text-amber-200 font-semibold">Biglietto Estratto</div>
+                <div class="text-5xl sm:text-6xl font-black tracking-tight text-amber-300 my-1 drop-shadow" id="win-modal-ticket-num">
+                    #042
+                </div>
+                <div class="text-lg sm:text-2xl font-bold text-white mt-2 bg-black/20 py-2 px-4 rounded-xl" id="win-modal-winner-name">
+                    Dott.ssa Elena Rossi
+                </div>
+            </div>
+
+            <p class="text-sm text-slate-600 mb-6">
+                Complimenti vivissimi! Il vincitore è stato registrato nell'Albo d'Oro del reparto.
+            </p>
+
+            <button onclick="closeWinnerModal()" class="w-full py-3.5 px-6 rounded-xl bg-xmas-green hover:bg-xmas-darkgreen text-white font-bold text-base shadow-lg transition transform active:scale-95">
+                Continua con la Lotteria ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- 5. MODALE CONFERMA RESET -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-red-200 text-center">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Azzerare tutti i dati?</h3>
+            <p class="text-xs text-slate-600 mb-5">
+                Questa operazione svuoterà completamente premi, biglietti assegnati, vincitori estratti e impostazioni del reparto per ripartire da zero.
+            </p>
+            <div class="flex gap-2.5 justify-center">
+                <button type="button" onclick="closeModal('reset-modal')" class="flex-1 py-2 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Annulla</button>
+                <button type="button" id="confirm-reset-all-btn" onclick="confirmResetAll()" class="flex-1 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Sì, Azzera</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. MODALE CONFERMA RIPRISTINO SOLE ESTRAZIONI -->
+    <div id="reset-draws-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-amber-200 text-center">
+            <div class="text-4xl mb-2">🎡</div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Ripetere le estrazioni?</h3>
+            <p class="text-xs text-slate-600 mb-5">
+                Verranno azzerati solo i vincitori assegnati ai premi, mantenendo intatti tutti i biglietti venduti e i premi configurati.
+            </p>
+            <div class="flex gap-2.5 justify-center">
+                <button onclick="closeModal('reset-draws-modal')" class="flex-1 py-2 px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Annulla</button>
+                <button onclick="confirmResetDrawsOnly()" class="flex-1 py-2 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">Sì, Ripeti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. MODALE MESSAGGIO PRONTO PER WHATSAPP (OPZIONE A) -->
+    <div id="whatsapp-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-emerald-200">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">💬</span>
+                    <h3 class="text-lg font-bold text-slate-800">Messaggio per Gruppo WhatsApp</h3>
+                </div>
+                <button onclick="closeModal('whatsapp-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Data e ora estrazione programmata (opzionale)</label>
+                    <input type="text" id="wa-draw-datetime" placeholder="Es. Venerdì 18 dicembre ore 14:30 in sala riunioni"
+                        oninput="refreshWhatsAppMessage()"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Anteprima messaggio da copiare</label>
+                    <textarea id="wa-message-preview" rows="10" readonly
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-xs sm:text-sm font-sans leading-relaxed outline-none"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap justify-end gap-2.5">
+                <button onclick="closeModal('whatsapp-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Chiudi</button>
+                <button onclick="copyWhatsAppMessage()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5">
+                    <span>📋</span> Copia Messaggio
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICHE -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGICA JAVASCRIPT COMPLETA                                            -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. STATO APPLICAZIONE E STORAGE
+        // =========================================================================
+        const STORAGE_KEY = 'lotteria_natale_ospedale_v1';
+
+        const defaultState = {
+            departmentName: 'Reparto di Pediatria e Neonatologia',
+            totalTickets: 60,
+            ticketPrice: 2.00,
+            drawDateTime: '',
+            allowMultipleWins: false,
+            prizes: [
+                {
+                    id: 'p1',
+                    icon: '🧺',
+                    title: '1° Premio: Gran Cesto Natalizio d\'Eccellenza',
+                    description: 'Panettone artigianale, Franciacorta DOCG, selezione di cioccolatini e specialità gastronomiche',
+                    winnerTicket: null,
+                    winnerName: null
+                },
+                {
+                    id: 'p2',
+                    icon: '☕',
+                    title: '2° Premio: Macchina Espresso & Kit Degustazione',
+                    description: 'Macchina caffè compatta con 50 cialde miste per le pause in reparto',
+                    winnerTicket: null,
+                    winnerName: null
+                },
+                {
+                    id: 'p3',
+                    icon: '🍾',
+                    title: '3° Premio: Confezione Bollicine & Torrone Artigianale',
+                    description: 'Bottiglia di spumante metodo classico con torrone morbido alle mandorle',
+                    winnerTicket: null,
+                    winnerName: null
+                },
+                {
+                    id: 'p4',
+                    icon: '🍰',
+                    title: '4° Premio: Pandoro Artigianale Ripieno al Pistacchio',
+                    description: 'Con vasetto di crema spalmabile al pistacchio siciliano',
+                    winnerTicket: null,
+                    winnerName: null
+                },
+                {
+                    id: 'p5',
+                    icon: '🎁',
+                    title: '5° Premio: Buono Colazione/Aperitivo al Bar dell\'Ospedale',
+                    description: 'Carnet da 10 colazioni complete per iniziare bene il turno',
+                    winnerTicket: null,
+                    winnerName: null
+                }
+            ],
+            // Mappa biglietti: { "1": "Dott. Rossi", "2": "Inf. Bianchi", ... }
+            tickets: {
+                "1": "Caposala Maria Rossi",
+                "2": "Caposala Maria Rossi",
+                "5": "Dott. Luca Bianchi",
+                "8": "Inf. Giulia Verdi",
+                "12": "OSS Marco Neri",
+                "15": "Dott.ssa Elena Conti",
+                "21": "Inf. Sara Esposito",
+                "24": "Dott. Andrea Gallo",
+                "30": "OSS Chiara Romano",
+                "42": "Inf. Matteo Ricci"
+            }
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        return {
+                            ...defaultState,
+                            ...parsed,
+                            prizes: Array.isArray(parsed.prizes) ? parsed.prizes : defaultState.prizes,
+                            tickets: (parsed.tickets && typeof parsed.tickets === 'object') ? parsed.tickets : {}
+                        };
+                    }
+                }
+            } catch (e) {
+                console.error("Errore lettura localStorage:", e);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        let appState = loadState();
+        let isReadOnlyTicketsView = false;
+
+        function encodeStateForShareLink(stateObj) {
+            try {
+                const jsonStr = JSON.stringify(stateObj);
+                const bytes = new TextEncoder().encode(jsonStr);
+                let binary = '';
+                for (let i = 0; i < bytes.length; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            } catch (e) {
+                console.error("Errore codifica stato per link:", e);
+                return '';
+            }
+        }
+
+        function decodeStateFromShareLink(encodedStr) {
+            try {
+                if (!encodedStr) return null;
+                let base64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
+                while (base64.length % 4) {
+                    base64 += '=';
+                }
+                const binary = atob(base64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                const jsonStr = new TextDecoder().decode(bytes);
+                const parsed = JSON.parse(jsonStr);
+                if (!parsed || typeof parsed !== 'object') return null;
+                return {
+                    ...defaultState,
+                    ...parsed,
+                    prizes: Array.isArray(parsed.prizes) ? parsed.prizes : [],
+                    tickets: (parsed.tickets && typeof parsed.tickets === 'object') ? parsed.tickets : {}
+                };
+            } catch (e) {
+                console.error("Errore decodifica stato da link:", e);
+                return null;
+            }
+        }
+
+        function applySharedViewFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            let viewParam = params.get('view');
+            let dataParam = params.get('data');
+
+            if (!viewParam && window.location.hash) {
+                const hashQuery = window.location.hash.replace(/^#/, '');
+                const hashParams = new URLSearchParams(hashQuery);
+                viewParam = hashParams.get('view');
+                if (!dataParam) dataParam = hashParams.get('data');
+            }
+
+            if (viewParam === 'tickets') {
+                if (dataParam) {
+                    const sharedState = decodeStateFromShareLink(dataParam);
+                    if (sharedState) {
+                        appState = sharedState;
+                    }
+                }
+                isReadOnlyTicketsView = true;
+            } else {
+                isReadOnlyTicketsView = false;
+            }
+
+            updateReadOnlyViewUI();
+        }
+
+        function updateReadOnlyViewUI() {
+            const navEl = document.querySelector('header nav[role="tablist"]');
+            const bannerEl = document.getElementById('readonly-tickets-banner');
+            const organizerActionsEl = document.getElementById('organizer-ticket-actions');
+            const helperTextEl = document.getElementById('tickets-helper-text');
+
+            if (isReadOnlyTicketsView) {
+                if (navEl) navEl.classList.add('hidden');
+                if (bannerEl) bannerEl.classList.remove('hidden');
+                if (organizerActionsEl) organizerActionsEl.classList.add('hidden');
+                if (helperTextEl) {
+                    helperTextEl.innerHTML = '👁️ <strong>Sola visione:</strong> I biglietti in verde sono già assegnati, quelli in bianco sono ancora disponibili.';
+                }
+                switchTab('tickets');
+            } else {
+                if (navEl) navEl.classList.remove('hidden');
+                if (bannerEl) bannerEl.classList.add('hidden');
+                if (organizerActionsEl) organizerActionsEl.classList.remove('hidden');
+                if (helperTextEl) {
+                    helperTextEl.innerHTML = '💡 <strong>Suggerimento:</strong> Clicca su un biglietto libero per assegnarlo subito a un collega del reparto, oppure su uno già venduto per modificarlo o liberarlo.';
+                }
+            }
+        }
+
+        function buildReadOnlyTicketsUrl() {
+            const baseUrl = `${window.location.origin}${window.location.pathname}`;
+            const encodedData = encodeStateForShareLink(appState);
+            if (!encodedData) {
+                return `${baseUrl}?view=tickets`;
+            }
+            return `${baseUrl}?view=tickets&data=${encodeURIComponent(encodedData)}`;
+        }
+
+        function copyReadOnlyTicketsLink() {
+            const shareUrl = buildReadOnlyTicketsUrl();
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, tempInput.value.length);
+            try {
+                document.execCommand('copy');
+                showToast('Link di sola visione biglietti copiato negli appunti!', 'success');
+            } catch (e) {
+                showToast('Impossibile copiare automaticamente il link', 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function exitReadOnlyViewMode() {
+            isReadOnlyTicketsView = false;
+            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+            try {
+                window.history.replaceState({}, document.title, cleanUrl);
+            } catch (e) {
+                console.error("Impossibile aggiornare l'URL:", e);
+            }
+            appState = loadState();
+            updateReadOnlyViewUI();
+            initConfigForm();
+            updateGlobalHeader();
+            updateCountdownDisplays();
+            renderTicketsGrid();
+            syncDrawCompletionState();
+            showToast('Modalità completa ripristinata', 'info');
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("Errore salvataggio localStorage:", e);
+            }
+            updateGlobalHeader();
+        }
+
+        // Formatta numero biglietto con zeri iniziali (es. 001 o 01)
+        function formatTicketNum(num) {
+            const padLen = appState.totalTickets >= 100 ? 3 : 2;
+            return '#' + String(num).padStart(padLen, '0');
+        }
+
+        // Formatta valuta in Euro
+        function formatEuro(amount) {
+            return amount.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        // Formatta data e ora in italiano leggibile
+        function formatDrawDateReadable(isoString) {
+            if (!isoString) return '';
+            const d = new Date(isoString);
+            if (isNaN(d.getTime())) return '';
+            return d.toLocaleString('it-IT', {
+                weekday: 'short',
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Calcola stato e parti del countdown rispetto all'ora attuale
+        function getCountdownBreakdown(isoString) {
+            if (!isoString) {
+                return { hasDate: false, expired: false, text: 'Data non impostata', shortText: 'Data non impostata' };
+            }
+            const target = new Date(isoString).getTime();
+            if (isNaN(target)) {
+                return { hasDate: false, expired: false, text: 'Data non valida', shortText: 'Data non valida' };
+            }
+
+            const diff = target - Date.now();
+            if (diff <= 0) {
+                return {
+                    hasDate: true,
+                    expired: true,
+                    text: 'È arrivato il momento dell\'estrazione!',
+                    shortText: 'Tempo scaduto / In corso!'
+                };
+            }
+
+            const totalSeconds = Math.floor(diff / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            const pad = n => String(n).padStart(2, '0');
+            const parts = [];
+            if (days > 0) parts.push(`${days}g`);
+            parts.push(`${pad(hours)}h`);
+            parts.push(`${pad(minutes)}m`);
+            parts.push(`${pad(seconds)}s`);
+
+            const formattedCountdown = parts.join(' : ');
+            return {
+                hasDate: true,
+                expired: false,
+                text: `Mancano ${formattedCountdown}`,
+                shortText: formattedCountdown
+            };
+        }
+
+        function updateCountdownDisplays() {
+            const info = getCountdownBreakdown(appState.drawDateTime);
+            const readableDate = formatDrawDateReadable(appState.drawDateTime);
+
+            const headerText = document.getElementById('header-countdown-text');
+            if (headerText) {
+                headerText.textContent = info.hasDate ? info.shortText : 'Data non impostata';
+            }
+
+            const configText = document.getElementById('config-countdown-text');
+            if (configText) {
+                if (!info.hasDate) {
+                    configText.textContent = 'Nessuna data di estrazione impostata';
+                } else if (info.expired) {
+                    configText.textContent = `${readableDate} — È arrivato il momento dell'estrazione!`;
+                } else {
+                    configText.textContent = `${readableDate} — ${info.text}`;
+                }
+            }
+
+            const drawDateLabel = document.getElementById('draw-scheduled-date-label');
+            const drawTimer = document.getElementById('draw-countdown-timer');
+            if (drawDateLabel && drawTimer) {
+                if (!info.hasDate) {
+                    drawDateLabel.textContent = 'Data estrazione non impostata';
+                    drawTimer.textContent = 'Libera';
+                } else if (info.expired) {
+                    drawDateLabel.textContent = `Estrazione: ${readableDate}`;
+                    drawTimer.textContent = '🎉 Ci siamo!';
+                } else {
+                    drawDateLabel.textContent = `Estrazione: ${readableDate}`;
+                    drawTimer.textContent = info.text;
+                }
+            }
+        }
+
+        // =========================================================================
+        // 2. SISTEMA AUDIO NATALIZIO (Web Audio API - Nessuna dipendenza esterna)
+        // =========================================================================
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let isSfxEnabled = true;
+        let musicTimer = null;
+        let currentNoteIndex = 0;
+
+        // Melodia "Jingle Bells" (frequenze in Hz e durata in beat)
+        const jingleBellsMelody = [
+            // Jin-gle bells, jin-gle bells, jin-gle all the way
+            { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.5 },
+            { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.5 },
+            { f: 329.63, d: 0.25 }, { f: 392.00, d: 0.25 }, { f: 261.63, d: 0.35 }, { f: 293.66, d: 0.15 },
+            { f: 329.63, d: 0.8 }, { f: 0, d: 0.2 },
+            // Oh what fun it is to ride in a one-horse open sleigh
+            { f: 349.23, d: 0.25 }, { f: 349.23, d: 0.25 }, { f: 349.23, d: 0.35 }, { f: 349.23, d: 0.15 },
+            { f: 349.23, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.12 }, { f: 329.63, d: 0.12 },
+            { f: 329.63, d: 0.25 }, { f: 293.66, d: 0.25 }, { f: 293.66, d: 0.25 }, { f: 329.63, d: 0.25 },
+            { f: 293.66, d: 0.5 }, { f: 392.00, d: 0.5 },
+            // Ripetizione finale
+            { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.5 },
+            { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.5 },
+            { f: 329.63, d: 0.25 }, { f: 392.00, d: 0.25 }, { f: 261.63, d: 0.35 }, { f: 293.66, d: 0.15 },
+            { f: 329.63, d: 0.8 }, { f: 0, d: 0.2 },
+            { f: 349.23, d: 0.25 }, { f: 349.23, d: 0.25 }, { f: 349.23, d: 0.35 }, { f: 349.23, d: 0.15 },
+            { f: 349.23, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.25 }, { f: 329.63, d: 0.12 }, { f: 329.63, d: 0.12 },
+            { f: 392.00, d: 0.25 }, { f: 392.00, d: 0.25 }, { f: 349.23, d: 0.25 }, { f: 293.66, d: 0.25 },
+            { f: 261.63, d: 0.9 }, { f: 0, d: 0.4 }
+        ];
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Riproduce una nota dolce tipo carillon/campanelli
+        function playMusicBoxNote(freq, duration) {
+            if (!audioCtx || freq <= 0) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            // Armonica superiore leggera per effetto campanellino natalizio
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq * 2, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.95);
+
+            gain2.gain.setValueAtTime(0.001, now);
+            gain2.gain.exponentialRampToValueAtTime(0.015, now + 0.01);
+            gain2.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.5);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc2.connect(gain2);
+            gain2.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
+            osc2.start(now);
+            osc2.stop(now + duration);
+        }
+
+        function scheduleNextMusicNote() {
+            if (!isMusicPlaying) return;
+            const note = jingleBellsMelody[currentNoteIndex];
+            const tempoFactor = 0.85; // Velocità rilassata
+            const durSec = note.d * tempoFactor;
+
+            playMusicBoxNote(note.f, durSec);
+
+            currentNoteIndex = (currentNoteIndex + 1) % jingleBellsMelody.length;
+            musicTimer = setTimeout(scheduleNextMusicNote, durSec * 1000);
+        }
+
+        function toggleChristmasMusic() {
+            ensureAudioContext();
+            isMusicPlaying = !isMusicPlaying;
+            const btn = document.getElementById('toggle-music-btn');
+            const icon = document.getElementById('music-icon');
+            const label = document.getElementById('music-label');
+
+            if (isMusicPlaying) {
+                btn.classList.remove('bg-amber-500', 'text-slate-900');
+                btn.classList.add('bg-emerald-500', 'text-white');
+                icon.textContent = '🎶';
+                label.textContent = 'Musica On';
+                scheduleNextMusicNote();
+                showToast('🎄 Melodia natalizia attivata', 'success');
+            } else {
+                btn.classList.add('bg-amber-500', 'text-slate-900');
+                btn.classList.remove('bg-emerald-500', 'text-white');
+                icon.textContent = '🔇';
+                label.textContent = 'Musica Off';
+                clearTimeout(musicTimer);
+            }
+        }
+
+        function toggleSfx() {
+            ensureAudioContext();
+            isSfxEnabled = !isSfxEnabled;
+            document.getElementById('sfx-icon').textContent = isSfxEnabled ? '🔊' : '🔈';
+            showToast(isSfxEnabled ? 'Effetti sonori attivati' : 'Effetti sonori disattivati', 'info');
+        }
+
+        // Suono "Tic" del piolo della ruota
+        function playWheelTick() {
+            if (!isSfxEnabled) return;
+            ensureAudioContext();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(650, now);
+            osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.05);
+        }
+
+        // Fanfara festosa alla vittoria
+        function playWinFanfare() {
+            if (!isSfxEnabled) return;
+            ensureAudioContext();
+            const notes = [
+                { f: 523.25, t: 0, d: 0.15 },    // C5
+                { f: 659.25, t: 0.14, d: 0.15 }, // E5
+                { f: 783.99, t: 0.28, d: 0.15 }, // G5
+                { f: 1046.50, t: 0.44, d: 0.55 }, // C6
+                { f: 783.99, t: 0.65, d: 0.15 }, // G5
+                { f: 1046.50, t: 0.82, d: 0.75 }  // C6 finale
+            ];
+
+            notes.forEach(n => {
+                const start = audioCtx.currentTime + n.t;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(n.f, start);
+
+                gain.gain.setValueAtTime(0.001, start);
+                gain.gain.linearRampToValueAtTime(0.22, start + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(start);
+                osc.stop(start + n.d);
+            });
+        }
+
+        // =========================================================================
+        // 3. NAVIGAZIONE E AGGIORNAMENTO INTERFACCIA GENERALE
+        // =========================================================================
+        function switchTab(tabName) {
+            const sections = ['config', 'tickets', 'draw'];
+            sections.forEach(s => {
+                const secEl = document.getElementById(`section-${s}`);
+                const btnEl = document.getElementById(`tab-btn-${s}`);
+                if (s === tabName) {
+                    secEl.classList.remove('hidden');
+                    btnEl.className = 'tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm transition-all bg-white text-xmas-darkred shadow-md';
+                } else {
+                    secEl.classList.add('hidden');
+                    btnEl.className = 'tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-sm transition-all bg-white/15 text-white hover:bg-white/25';
+                }
+            });
+
+            if (tabName === 'tickets') {
+                renderTicketsGrid();
+            } else if (tabName === 'draw') {
+                populateDrawPrizeSelect();
+                renderWinnersBoard();
+                prepareWheelParticipants();
+                resizeAndDrawWheel();
+            }
+        }
+
+        function updateGlobalHeader() {
+            document.getElementById('header-dept-name').textContent = appState.departmentName || 'Reparto Ospedaliero';
+            document.getElementById('print-dept-subtitle').textContent = appState.departmentName || 'Risultati ufficiali estrazione';
+
+            const soldCount = Object.keys(appState.tickets).length;
+            const totalCount = appState.totalTickets;
+            const revenue = soldCount * (parseFloat(appState.ticketPrice) || 0);
+
+            document.getElementById('header-sold-count').textContent = soldCount;
+            document.getElementById('header-total-count').textContent = totalCount;
+            document.getElementById('header-revenue').textContent = formatEuro(revenue);
+
+            // Aggiorna anche statistiche nella tab biglietti se visibile
+            document.getElementById('stat-total').textContent = totalCount;
+            document.getElementById('stat-sold').textContent = soldCount;
+            document.getElementById('stat-available').textContent = Math.max(0, totalCount - soldCount);
+            document.getElementById('stat-revenue').textContent = formatEuro(revenue);
+        }
+
+        // =========================================================================
+        // 4. SEZIONE 1: CONFIGURAZIONE PREMI E IMPOSTAZIONI
+        // =========================================================================
+        function initConfigForm() {
+            document.getElementById('input-dept-name').value = appState.departmentName;
+            document.getElementById('input-total-tickets').value = appState.totalTickets;
+            document.getElementById('input-ticket-price').value = appState.ticketPrice;
+            document.getElementById('input-draw-datetime').value = appState.drawDateTime || '';
+            document.getElementById('input-allow-multiple-wins').checked = appState.allowMultipleWins;
+            updateCountdownDisplays();
+            renderPrizesList();
+        }
+
+        function updateDrawDate() {
+            appState.drawDateTime = document.getElementById('input-draw-datetime').value || '';
+            saveState();
+            updateCountdownDisplays();
+            showToast(appState.drawDateTime ? 'Data di estrazione salvata con countdown!' : 'Data di estrazione rimossa', 'success');
+        }
+
+        function clearDrawDate() {
+            appState.drawDateTime = '';
+            document.getElementById('input-draw-datetime').value = '';
+            saveState();
+            updateCountdownDisplays();
+            showToast('Data di estrazione rimossa', 'info');
+        }
+
+        function updateGeneralSettings() {
+            appState.departmentName = document.getElementById('input-dept-name').value.trim() || 'Reparto Ospedaliero';
+            appState.ticketPrice = Math.max(0, parseFloat(document.getElementById('input-ticket-price').value) || 0);
+            appState.allowMultipleWins = document.getElementById('input-allow-multiple-wins').checked;
+            saveState();
+            showToast('Impostazioni aggiornate', 'success');
+        }
+
+        function updateTicketCount() {
+            let newTotal = parseInt(document.getElementById('input-total-tickets').value, 10);
+            if (isNaN(newTotal) || newTotal < 5) newTotal = 5;
+            if (newTotal > 1000) newTotal = 1000;
+            document.getElementById('input-total-tickets').value = newTotal;
+
+            // Rimuovi eventuali biglietti venduti oltre il nuovo limite
+            Object.keys(appState.tickets).forEach(num => {
+                if (parseInt(num, 10) > newTotal) {
+                    delete appState.tickets[num];
+                }
+            });
+
+            appState.totalTickets = newTotal;
+            saveState();
+            showToast(`Numero biglietti impostato a ${newTotal}`, 'success');
+        }
+
+        function renderPrizesList() {
+            const container = document.getElementById('prizes-list-container');
+            if (appState.prizes.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+                        <div class="text-4xl mb-2">🎁</div>
+                        <p class="text-sm font-semibold text-slate-700">Nessun premio configurato</p>
+                        <p class="text-xs text-slate-500 mt-1">Clicca su "Aggiungi Premio" per inserire i premi della lotteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.prizes.map((prize, index) => {
+                const isWon = prize.winnerTicket !== null;
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${isWon ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50/70 border-slate-200'} hover:border-amber-300 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="flex flex-col items-center justify-center w-8 shrink-0">
+                                <span class="text-xs font-extrabold text-xmas-red">#${index + 1}</span>
+                                <span class="text-2xl">${prize.icon || '🎁'}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(prize.title)}</h4>
+                                    ${isWon ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Vinto da ${formatTicketNum(prize.winnerTicket)} (${escapeHtml(prize.winnerName)})</span>` : ''}
+                                </div>
+                                <p class="text-xs text-slate-600 truncate mt-0.5">${escapeHtml(prize.description || 'Nessuna descrizione aggiuntiva')}</p>
+                            </div>
+                        </div>
+
+                        <!-- Azioni Riordino / Modifica / Elimina -->
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="movePrize(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-500 hover:bg-white hover:text-slate-800 disabled:opacity-30" title="Sposta su">▲</button>
+                            <button onclick="movePrize(${index}, 1)" ${index === appState.prizes.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-500 hover:bg-white hover:text-slate-800 disabled:opacity-30" title="Sposta giù">▼</button>
+                            <button onclick="openPrizeModal('${prize.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-100" title="Modifica">✏️</button>
+                            <button onclick="deletePrize('${prize.id}')" class="p-1.5 rounded-lg text-red-600 hover:bg-red-100" title="Elimina">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openPrizeModal(prizeId = null) {
+            const modal = document.getElementById('prize-modal');
+            const titleEl = document.getElementById('prize-modal-title');
+            const idInput = document.getElementById('prize-edit-id');
+            const nameInput = document.getElementById('prize-title-input');
+            const descInput = document.getElementById('prize-desc-input');
+
+            if (prizeId) {
+                const prize = appState.prizes.find(p => p.id === prizeId);
+                if (!prize) return;
+                titleEl.textContent = 'Modifica Premio';
+                idInput.value = prize.id;
+                nameInput.value = prize.title;
+                descInput.value = prize.description || '';
+                selectPrizeIcon(prize.icon || '🎁');
+            } else {
+                titleEl.textContent = 'Aggiungi Nuovo Premio';
+                idInput.value = '';
+                nameInput.value = `${appState.prizes.length + 1}° Premio: `;
+                descInput.value = '';
+                selectPrizeIcon('🎁');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            nameInput.focus();
+        }
+
+        function selectPrizeIcon(icon) {
+            document.getElementById('prize-selected-icon').value = icon;
+            document.querySelectorAll('.icon-choice').forEach(btn => {
+                if (btn.textContent.trim() === icon) {
+                    btn.className = 'icon-choice p-2 text-2xl rounded-xl border-2 border-amber-400 bg-amber-50';
+                } else {
+                    btn.className = 'icon-choice p-2 text-2xl rounded-xl border border-slate-200 hover:bg-slate-50';
+                }
+            });
+        }
+
+        function savePrize() {
+            const id = document.getElementById('prize-edit-id').value;
+            const title = document.getElementById('prize-title-input').value.trim();
+            const description = document.getElementById('prize-desc-input').value.trim();
+            const icon = document.getElementById('prize-selected-icon').value;
+
+            if (!title) {
+                showToast('Inserisci il titolo del premio!', 'error');
+                return;
+            }
+
+            if (id) {
+                const idx = appState.prizes.findIndex(p => p.id === id);
+                if (idx !== -1) {
+                    appState.prizes[idx] = { ...appState.prizes[idx], title, description, icon };
+                }
+                showToast('Premio aggiornato!', 'success');
+            } else {
+                appState.prizes.push({
+                    id: 'p_' + Date.now(),
+                    icon,
+                    title,
+                    description,
+                    winnerTicket: null,
+                    winnerName: null
+                });
+                showToast('Nuovo premio aggiunto!', 'success');
+            }
+
+            saveState();
+            renderPrizesList();
+            syncDrawCompletionState();
+            closeModal('prize-modal');
+        }
+
+        function movePrize(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= appState.prizes.length) return;
+            const temp = appState.prizes[index];
+            appState.prizes[index] = appState.prizes[newIndex];
+            appState.prizes[newIndex] = temp;
+            saveState();
+            renderPrizesList();
+            syncDrawCompletionState();
+        }
+
+        function deletePrize(id) {
+            appState.prizes = appState.prizes.filter(p => p.id !== id);
+            saveState();
+            renderPrizesList();
+            syncDrawCompletionState();
+            showToast('Premio rimosso', 'info');
+        }
+
+        // =========================================================================
+        // 5. SEZIONE 2: GESTIONE BIGLIETTI E PARTECIPANTI
+        // =========================================================================
+        function renderTicketsGrid() {
+            const grid = document.getElementById('tickets-grid');
+            const search = document.getElementById('ticket-search-input').value.trim().toLowerCase();
+            const filter = document.getElementById('ticket-filter-select').value;
+
+            let html = '';
+            let shownCount = 0;
+
+            for (let i = 1; i <= appState.totalTickets; i++) {
+                const key = String(i);
+                const owner = appState.tickets[key] || '';
+                const isSold = owner.length > 0;
+                const formattedNum = formatTicketNum(i);
+
+                // Applica filtro stato
+                if (filter === 'available' && isSold) continue;
+                if (filter === 'sold' && !isSold) continue;
+
+                // Applica ricerca
+                if (search) {
+                    const matchNum = formattedNum.toLowerCase().includes(search) || key === search;
+                    const matchName = owner.toLowerCase().includes(search);
+                    if (!matchNum && !matchName) continue;
+                }
+
+                shownCount++;
+
+                if (isSold) {
+                    html += `
+                        <button ${isReadOnlyTicketsView ? 'type="button" disabled' : `onclick="openTicketModal(${i})"`} class="group relative flex flex-col justify-between p-2.5 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 text-white shadow-sm ${isReadOnlyTicketsView ? 'cursor-default' : 'hover:shadow-md hover:from-emerald-500 hover:to-emerald-600'} transition text-left min-h-[74px] border border-emerald-800/30">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="text-xs font-black tracking-tight text-amber-200">${formattedNum}</span>
+                                <span class="text-[10px] bg-black/20 px-1.5 py-0.5 rounded text-emerald-100">Venduto</span>
+                            </div>
+                            <div class="text-xs font-semibold leading-tight line-clamp-2 mt-1 text-white" title="${escapeHtml(owner)}">
+                                ${escapeHtml(owner)}
+                            </div>
+                        </button>
+                    `;
+                } else {
+                    html += `
+                        <button ${isReadOnlyTicketsView ? 'type="button" disabled' : `onclick="openTicketModal(${i})"`} class="flex flex-col justify-between p-2.5 rounded-xl bg-white ${isReadOnlyTicketsView ? 'cursor-default' : 'hover:bg-amber-50/80 hover:border-amber-400'} text-slate-700 border border-slate-200 transition text-left min-h-[74px] shadow-2xs">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="text-xs font-extrabold text-slate-800">${formattedNum}</span>
+                                <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 font-medium mt-1">
+                                Libero
+                            </div>
+                        </button>
+                    `;
+                }
+            }
+
+            if (shownCount === 0) {
+                html = `
+                    <div class="col-span-full text-center py-10 text-slate-500 text-sm">
+                        Nessun biglietto trovato con i filtri selezionati.
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function openTicketModal(ticketNumber) {
+            const modal = document.getElementById('ticket-modal');
+            const key = String(ticketNumber);
+            const currentOwner = appState.tickets[key] || '';
+
+            document.getElementById('modal-ticket-id').value = key;
+            document.getElementById('modal-ticket-number').textContent = formatTicketNum(ticketNumber);
+            document.getElementById('modal-ticket-owner').value = currentOwner;
+            document.getElementById('btn-free-ticket').style.display = currentOwner ? 'inline-block' : 'none';
+
+            // Popola chip partecipanti recenti per selezione rapida
+            const uniqueBuyers = [...new Set(Object.values(appState.tickets))].filter(Boolean);
+            const chipsContainer = document.getElementById('recent-buyers-chips');
+            const recentWrapper = document.getElementById('recent-buyers-container');
+
+            if (uniqueBuyers.length > 0) {
+                recentWrapper.classList.remove('hidden');
+                chipsContainer.innerHTML = uniqueBuyers.map(name => `
+                    <button type="button" onclick="document.getElementById('modal-ticket-owner').value = '${escapeHtml(name).replace(/'/g, "\\'")}'" 
+                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 text-xs font-medium border border-slate-200 transition">
+                        ${escapeHtml(name)}
+                    </button>
+                `).join('');
+            } else {
+                recentWrapper.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('modal-ticket-owner').focus(), 50);
+        }
+
+        function saveSingleTicket() {
+            const key = document.getElementById('modal-ticket-id').value;
+            const owner = document.getElementById('modal-ticket-owner').value.trim();
+
+            if (owner) {
+                appState.tickets[key] = owner;
+                showToast(`Biglietto ${formatTicketNum(key)} assegnato a ${owner}`, 'success');
+            } else {
+                delete appState.tickets[key];
+                showToast(`Biglietto ${formatTicketNum(key)} liberato`, 'info');
+            }
+
+            saveState();
+            renderTicketsGrid();
+            closeModal('ticket-modal');
+        }
+
+        function freeSingleTicket() {
+            const key = document.getElementById('modal-ticket-id').value;
+            delete appState.tickets[key];
+            saveState();
+            renderTicketsGrid();
+            closeModal('ticket-modal');
+            showToast(`Biglietto ${formatTicketNum(key)} ora è disponibile`, 'info');
+        }
+
+        function openBulkAssignModal() {
+            // Trova il primo biglietto libero come suggerimento
+            let firstFree = 1;
+            for (let i = 1; i <= appState.totalTickets; i++) {
+                if (!appState.tickets[String(i)]) {
+                    firstFree = i;
+                    break;
+                }
+            }
+            document.getElementById('bulk-owner-input').value = '';
+            document.getElementById('bulk-from-input').value = firstFree;
+            document.getElementById('bulk-from-input').max = appState.totalTickets;
+            document.getElementById('bulk-to-input').value = Math.min(firstFree + 4, appState.totalTickets);
+            document.getElementById('bulk-to-input').max = appState.totalTickets;
+
+            const modal = document.getElementById('bulk-ticket-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('bulk-owner-input').focus(), 50);
+        }
+
+        function saveBulkTickets() {
+            const owner = document.getElementById('bulk-owner-input').value.trim();
+            const from = parseInt(document.getElementById('bulk-from-input').value, 10);
+            const to = parseInt(document.getElementById('bulk-to-input').value, 10);
+            const skipSold = document.getElementById('bulk-skip-sold').checked;
+
+            if (!owner) {
+                showToast('Inserisci il nome del collega!', 'error');
+                return;
+            }
+            if (isNaN(from) || isNaN(to) || from < 1 || to > appState.totalTickets || from > to) {
+                showToast('Intervallo numeri non valido!', 'error');
+                return;
+            }
+
+            let assigned = 0;
+            for (let i = from; i <= to; i++) {
+                const key = String(i);
+                if (skipSold && appState.tickets[key]) continue;
+                appState.tickets[key] = owner;
+                assigned++;
+            }
+
+            saveState();
+            renderTicketsGrid();
+            closeModal('bulk-ticket-modal');
+            showToast(`Assegnati ${assigned} biglietti a ${owner}!`, 'success');
+        }
+
+        // =========================================================================
+        // 6. SEZIONE 3: RUOTA DELLA FORTUNA E ESTRAZIONE FINALE
+        // =========================================================================
+        let eligibleTickets = []; // Array di oggetti { num: "12", name: "Dott. Rossi" }
+        let wheelAngle = 0;
+        let isSpinning = false;
+        let lastTickIndex = -1;
+
+        // Verifica se tutti i premi configurati hanno già ricevuto un vincitore
+        function isDrawCompleted() {
+            if (!appState.prizes || appState.prizes.length === 0) return false;
+            const assignedWinnersCount = appState.prizes.filter(p => p.winnerTicket !== null && p.winnerTicket !== undefined).length;
+            return assignedWinnersCount >= appState.prizes.length;
+        }
+
+        // Aggiorna in modo coerente selettore, banner conclusivo e stato della ruota
+        function syncDrawCompletionState() {
+            populateDrawPrizeSelect();
+            renderWinnersBoard();
+            prepareWheelParticipants();
+            updateDrawCompletionUI();
+            resizeAndDrawWheel();
+        }
+
+        function updateDrawCompletionUI() {
+            const completed = isDrawCompleted();
+            const spinBtn = document.getElementById('spin-wheel-btn');
+            const spinMainText = document.getElementById('spin-btn-main-text');
+            const spinSubText = document.getElementById('spin-btn-sub-text');
+            const completedBanner = document.getElementById('draw-completed-banner');
+            const completedSummary = document.getElementById('draw-completed-summary');
+            const currentPrizeBanner = document.getElementById('current-prize-banner');
+            const prizeSelect = document.getElementById('draw-prize-select');
+            const infoEl = document.getElementById('wheel-participants-info');
+
+            if (!spinBtn) return;
+
+            if (completed) {
+                // Stato conclusivo: blocca ulteriori giri e mostra il banner celebrativo
+                spinBtn.disabled = true;
+                spinBtn.classList.remove('btn-spin-pulse', 'from-amber-300', 'via-amber-500', 'to-amber-600', 'text-xmas-darkred', 'hover:scale-105', 'active:scale-95');
+                spinBtn.classList.add('from-emerald-700', 'via-emerald-800', 'to-emerald-900', 'text-amber-300', 'cursor-not-allowed', 'opacity-95');
+                spinMainText.textContent = 'FINE';
+                spinMainText.className = 'text-sm sm:text-base font-black tracking-tight';
+                spinSubText.textContent = 'Concluso';
+                spinSubText.className = 'text-[9px] font-bold uppercase text-emerald-200';
+
+                if (completedBanner) {
+                    completedBanner.classList.remove('hidden');
+                    if (completedSummary) {
+                        completedSummary.textContent = `Assegnati tutti i ${appState.prizes.length} premi previsti per la lotteria di reparto.`;
+                    }
+                }
+                if (currentPrizeBanner) currentPrizeBanner.classList.add('hidden');
+                if (prizeSelect) prizeSelect.disabled = true;
+
+                if (infoEl) {
+                    infoEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-xs sm:text-sm border border-emerald-300">🏁 SORTEGGIO CONCLUSO - Tutti i premi sono stati assegnati</span>`;
+                }
+            } else {
+                // Stato attivo: riabilita la ruota se non sta girando
+                if (!isSpinning) {
+                    spinBtn.disabled = false;
+                }
+                spinBtn.classList.add('btn-spin-pulse', 'from-amber-300', 'via-amber-500', 'to-amber-600', 'text-xmas-darkred', 'hover:scale-105', 'active:scale-95');
+                spinBtn.classList.remove('from-emerald-700', 'via-emerald-800', 'to-emerald-900', 'text-amber-300', 'cursor-not-allowed', 'opacity-95');
+                spinMainText.textContent = 'GIRA!';
+                spinMainText.className = 'text-base sm:text-lg font-black tracking-wider';
+                spinSubText.textContent = 'Estrai';
+                spinSubText.className = 'text-[10px] font-bold uppercase text-red-950';
+
+                if (completedBanner) completedBanner.classList.add('hidden');
+                if (currentPrizeBanner) currentPrizeBanner.classList.remove('hidden');
+                if (prizeSelect) prizeSelect.disabled = false;
+            }
+        }
+
+        // Palette colori festivi per gli spicchi della ruota
+        const wheelColors = [
+            { bg: '#B91C1C', text: '#FFFFFF' }, // Rosso Natale
+            { bg: '#15803D', text: '#FFFFFF' }, // Verde Abete
+            { bg: '#F59E0B', text: '#451A03' }, // Oro Festivo
+            { bg: '#FDFBF7', text: '#7F1D1D' }, // Bianco Panna
+        ];
+
+        function populateDrawPrizeSelect() {
+            const select = document.getElementById('draw-prize-select');
+            if (appState.prizes.length === 0) {
+                select.innerHTML = '<option value="">Nessun premio configurato</option>';
+                updateSelectedPrizeBanner();
+                return;
+            }
+
+            // Seleziona automaticamente il primo premio non ancora estratto
+            let defaultPrizeId = appState.prizes[0].id;
+            const firstAvailable = appState.prizes.find(p => p.winnerTicket === null);
+            if (firstAvailable) defaultPrizeId = firstAvailable.id;
+
+            select.innerHTML = appState.prizes.map((p, idx) => {
+                const statusText = p.winnerTicket !== null
+                    ? `✅ ESTRATTO (${formatTicketNum(p.winnerTicket)} - ${p.winnerName})`
+                    : '⏳ Da estrarre';
+                return `<option value="${p.id}" ${p.id === defaultPrizeId ? 'selected' : ''}>
+                    #${idx + 1} - ${p.title} [${statusText}]
+                </option>`;
+            }).join('');
+
+            updateSelectedPrizeBanner();
+        }
+
+        function updateSelectedPrizeBanner() {
+            const select = document.getElementById('draw-prize-select');
+            const prizeId = select.value;
+            const idx = appState.prizes.findIndex(p => p.id === prizeId);
+            const prize = appState.prizes[idx];
+
+            if (!prize) {
+                document.getElementById('banner-prize-title').textContent = 'Configura almeno un premio';
+                document.getElementById('banner-prize-desc').textContent = 'Vai nella scheda 1 per aggiungere i premi';
+                return;
+            }
+
+            document.getElementById('banner-prize-icon').textContent = prize.icon || '🎁';
+            document.getElementById('banner-prize-rank').textContent = `Premio #${idx + 1}`;
+            document.getElementById('banner-prize-title').textContent = prize.title;
+            document.getElementById('banner-prize-desc').textContent = prize.description || 'Premio lotteria di reparto';
+
+            const statusEl = document.getElementById('banner-prize-status');
+            if (prize.winnerTicket !== null) {
+                statusEl.textContent = `Già vinto da ${formatTicketNum(prize.winnerTicket)} (${prize.winnerName})`;
+                statusEl.className = 'text-xs font-bold text-amber-700';
+            } else {
+                statusEl.textContent = 'Pronto per l\'estrazione!';
+                statusEl.className = 'text-xs font-bold text-emerald-700';
+            }
+        }
+
+        function prepareWheelParticipants() {
+            // Raccoglie i biglietti già vincitori se non sono ammesse vincite multiple
+            const wonTicketNumbers = new Set(
+                appState.prizes
+                    .filter(p => p.winnerTicket !== null)
+                    .map(p => String(p.winnerTicket))
+            );
+
+            eligibleTickets = Object.entries(appState.tickets)
+                .filter(([num, name]) => {
+                    if (!name) return false;
+                    if (!appState.allowMultipleWins && wonTicketNumbers.has(String(num))) {
+                        return false;
+                    }
+                    return true;
+                })
+                .map(([num, name]) => ({ num: parseInt(num, 10), name }))
+                .sort((a, b) => a.num - b.num);
+
+            const infoEl = document.getElementById('wheel-participants-info');
+            if (isDrawCompleted()) {
+                infoEl.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-xs sm:text-sm border border-emerald-300">🏁 SORTEGGIO CONCLUSO - Tutti i premi sono stati assegnati</span>`;
+            } else if (eligibleTickets.length === 0) {
+                infoEl.innerHTML = `<span class="text-red-600 font-bold">⚠️ Nessun biglietto disponibile per l'estrazione! Vendi dei biglietti nella Scheda 2.</span>`;
+            } else {
+                infoEl.innerHTML = `Biglietti in gioco sulla ruota: <strong class="text-xmas-green text-base">${eligibleTickets.length}</strong>`;
+            }
+        }
+
+        function resizeAndDrawWheel() {
+            const canvas = document.getElementById('wheel-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const size = Math.max(260, Math.floor(rect.width));
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            drawWheelCanvas(ctx, size);
+        }
+
+        function drawWheelCanvas(ctx, size) {
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = (size / 2) - 10;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // Bordo esterno dorato decorativo
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#7F1D1D';
+            ctx.fill();
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#F59E0B';
+            ctx.stroke();
+            ctx.restore();
+
+            const items = eligibleTickets.length > 0
+                ? eligibleTickets
+                : [{ num: '?', name: 'Vuoto' }, { num: '🎄', name: '' }, { num: '?', name: '' }, { num: '🎅', name: '' }];
+
+            const sliceCount = items.length;
+            const arcSize = (Math.PI * 2) / sliceCount;
+
+            for (let i = 0; i < sliceCount; i++) {
+                const startAngle = wheelAngle + i * arcSize;
+                const endAngle = startAngle + arcSize;
+                const palette = wheelColors[i % wheelColors.length];
+
+                // Disegna spicchio
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = palette.bg;
+                ctx.fill();
+
+                ctx.lineWidth = sliceCount > 40 ? 0.8 : 1.5;
+                ctx.strokeStyle = '#D97706';
+                ctx.stroke();
+
+                // Testo del numero biglietto sullo spicchio
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + arcSize / 2);
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = palette.text;
+
+                // Adatta dimensione font in base al numero di spicchi
+                let fontSize = 16;
+                if (sliceCount > 80) fontSize = 8;
+                else if (sliceCount > 50) fontSize = 10;
+                else if (sliceCount > 25) fontSize = 13;
+                else if (sliceCount > 12) fontSize = 15;
+                else fontSize = 18;
+
+                ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+                const label = typeof items[i].num === 'number' ? formatTicketNum(items[i].num) : items[i].num;
+                ctx.fillText(label, radius - 14, 0);
+                ctx.restore();
+
+                // Piolo dorato sul bordo esterno di ogni spicchio
+                const pinX = cx + Math.cos(startAngle) * (radius - 3);
+                const pinY = cy + Math.sin(startAngle) * (radius - 3);
+                ctx.beginPath();
+                ctx.arc(pinX, pinY, sliceCount > 50 ? 2 : 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#FDE68A';
+                ctx.fill();
+            }
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+
+            if (appState.prizes.length === 0) {
+                showToast('Configura prima almeno un premio nella Scheda 1!', 'error');
+                return;
+            }
+
+            if (isDrawCompleted()) {
+                updateDrawCompletionUI();
+                showToast('Sorteggio concluso: tutti i premi previsti sono già stati assegnati!', 'info');
+                return;
+            }
+
+            const select = document.getElementById('draw-prize-select');
+            const prizeId = select.value;
+            const prize = appState.prizes.find(p => p.id === prizeId);
+
+            if (!prize) {
+                showToast('Seleziona un premio valido!', 'error');
+                return;
+            }
+
+            if (prize.winnerTicket !== null) {
+                showToast('Questo premio è già stato estratto! Seleziona un premio ancora da assegnare.', 'error');
+                return;
+            }
+
+            prepareWheelParticipants();
+            if (eligibleTickets.length === 0) {
+                showToast('Non ci sono biglietti idonei sulla ruota!', 'error');
+                return;
+            }
+
+            ensureAudioContext();
+            isSpinning = true;
+            const spinBtn = document.getElementById('spin-wheel-btn');
+            spinBtn.disabled = true;
+            spinBtn.classList.remove('btn-spin-pulse');
+
+            // Calcola rotazione casuale intensa (tra 6 e 10 giri completi + angolo casuale)
+            const extraSpins = (6 + Math.random() * 4) * Math.PI * 2;
+            const randomOffset = Math.random() * Math.PI * 2;
+            const totalRotation = extraSpins + randomOffset;
+
+            const startAngle = wheelAngle;
+            const duration = 5500; // 5.5 secondi di suspense
+            const startTime = performance.now();
+
+            const sliceCount = eligibleTickets.length;
+            const arcSize = (Math.PI * 2) / sliceCount;
+
+            function animateSpin(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Easing cubico/quartico dolce per rallentamento realistico
+                const easeOut = 1 - Math.pow(1 - progress, 4);
+                wheelAngle = startAngle + totalRotation * easeOut;
+
+                // Calcola quale spicchio passa sotto la freccia superiore (-PI/2) per il suono "tic"
+                const pointerAngle = -Math.PI / 2;
+                let normalized = (pointerAngle - wheelAngle) % (Math.PI * 2);
+                if (normalized < 0) normalized += Math.PI * 2;
+                const currentSliceIndex = Math.floor(normalized / arcSize) % sliceCount;
+
+                if (currentSliceIndex !== lastTickIndex) {
+                    playWheelTick();
+                    lastTickIndex = currentSliceIndex;
+                }
+
+                resizeAndDrawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    // Ruota ferma! Determina il vincitore esatto sotto la freccia superiore
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    spinBtn.classList.add('btn-spin-pulse');
+
+                    const winner = eligibleTickets[currentSliceIndex];
+                    handlePrizeWon(prize, winner);
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        function handlePrizeWon(prize, winnerTicketObj) {
+            // Registra vincitore nel premio
+            prize.winnerTicket = winnerTicketObj.num;
+            prize.winnerName = winnerTicketObj.name;
+            saveState();
+
+            // Suono fanfara e coriandoli
+            playWinFanfare();
+            launchConfetti();
+
+            // Aggiorna UI
+            const prizeRankIdx = appState.prizes.findIndex(p => p.id === prize.id);
+            const allCompleted = isDrawCompleted();
+            document.getElementById('win-modal-rank').textContent = allCompleted
+                ? `Ultimo Premio Estratto (#${prizeRankIdx + 1}) - Sorteggio Concluso!`
+                : `Premio #${prizeRankIdx + 1} Assegnato!`;
+            document.getElementById('win-modal-prize-title').textContent = prize.title;
+            document.getElementById('win-modal-ticket-num').textContent = formatTicketNum(winnerTicketObj.num);
+            document.getElementById('win-modal-winner-name').textContent = winnerTicketObj.name;
+
+            const modal = document.getElementById('winner-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            populateDrawPrizeSelect();
+            renderWinnersBoard();
+            renderPrizesList();
+            updateDrawCompletionUI();
+        }
+
+        function closeWinnerModal() {
+            closeModal('winner-modal');
+            prepareWheelParticipants();
+            updateDrawCompletionUI();
+            resizeAndDrawWheel();
+            if (isDrawCompleted()) {
+                showToast('🎄 Sorteggio concluso! Tutti i premi sono stati assegnati.', 'success');
+            }
+        }
+
+        function renderWinnersBoard() {
+            const container = document.getElementById('winners-board-list');
+            if (!container) return;
+
+            if (appState.prizes.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-sm">
+                        Nessun premio configurato.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.prizes.map((prize, idx) => {
+                const isWon = prize.winnerTicket !== null && prize.winnerTicket !== undefined;
+                if (isWon) {
+                    return `
+                        <div class="p-3.5 rounded-xl bg-gradient-to-r from-emerald-50 to-amber-50/60 border border-emerald-300 shadow-2xs flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-xmas-red text-amber-200 font-black text-xs flex flex-col items-center justify-center shrink-0 shadow-xs">
+                                    <span>#${idx + 1}</span>
+                                    <span class="text-sm leading-none">${prize.icon || '🎁'}</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(prize.title)}</div>
+                                    <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded-md bg-emerald-700 text-white font-extrabold text-xs">
+                                            ${formatTicketNum(prize.winnerTicket)}
+                                        </span>
+                                        <span class="text-sm font-bold text-slate-900 truncate">
+                                            ${escapeHtml(prize.winnerName)}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="resetSinglePrizeWinner('${prize.id}')" class="no-print p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" title="Annulla estrazione di questo premio">
+                                ↺
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3 opacity-80">
+                            <div class="w-10 h-10 rounded-xl bg-slate-200 text-slate-600 font-bold text-xs flex flex-col items-center justify-center shrink-0">
+                                <span>#${idx + 1}</span>
+                                <span class="text-sm leading-none">${prize.icon || '🎁'}</span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-semibold text-slate-700 truncate">${escapeHtml(prize.title)}</div>
+                                <div class="text-[11px] text-slate-400 italic mt-0.5">In attesa di estrazione...</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        function resetSinglePrizeWinner(prizeId) {
+            const prize = appState.prizes.find(p => p.id === prizeId);
+            if (!prize) return;
+            prize.winnerTicket = null;
+            prize.winnerName = null;
+            saveState();
+            populateDrawPrizeSelect();
+            renderWinnersBoard();
+            renderPrizesList();
+            prepareWheelParticipants();
+            updateDrawCompletionUI();
+            resizeAndDrawWheel();
+            showToast('Estrazione annullata per questo premio', 'info');
+        }
+
+        function openResetDrawsModal() {
+            const modal = document.getElementById('reset-draws-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function confirmResetDrawsOnly() {
+            appState.prizes.forEach(p => {
+                p.winnerTicket = null;
+                p.winnerName = null;
+            });
+            saveState();
+            renderPrizesList();
+            syncDrawCompletionState();
+            closeModal('reset-draws-modal');
+            showToast('Estrazioni azzerate: la ruota è pronta per un nuovo sorteggio!', 'info');
+        }
+
+        // =========================================================================
+        // 6B. SUPPORTO RAPIDO WHATSAPP (OPZIONE A)
+        // =========================================================================
+        function getAvailableTicketNumbers() {
+            const free = [];
+            for (let i = 1; i <= appState.totalTickets; i++) {
+                if (!appState.tickets[String(i)]) {
+                    free.push(formatTicketNum(i));
+                }
+            }
+            return free;
+        }
+
+        function buildWhatsAppMessage() {
+            const dept = appState.departmentName || 'Reparto Ospedaliero';
+            const priceText = (parseFloat(appState.ticketPrice) || 0) > 0
+                ? formatEuro(parseFloat(appState.ticketPrice))
+                : 'Gratuito';
+            const freeNumbers = getAvailableTicketNumbers();
+            const scheduleInput = document.getElementById('wa-draw-datetime');
+            const customScheduleText = scheduleInput ? scheduleInput.value.trim() : '';
+            const savedDateReadable = formatDrawDateReadable(appState.drawDateTime);
+            const countdownInfo = getCountdownBreakdown(appState.drawDateTime);
+            const scheduleText = customScheduleText || (savedDateReadable ? `${savedDateReadable} (${countdownInfo.text})` : '');
+
+            const lines = [
+                `🎄 *LOTTERIA DI NATALE - ${dept}* 🎄`,
+                `🎟️ Costo biglietto: *${priceText}*`,
+                `📊 Disponibili: *${freeNumbers.length}* su *${appState.totalTickets}*`
+            ];
+
+            if (scheduleText) {
+                lines.push(`📅 Estrazione prevista: *${scheduleText}*`);
+            }
+
+            if (appState.prizes.length > 0) {
+                lines.push('');
+                lines.push('🎁 *Premi in palio:*');
+                appState.prizes.forEach((p, idx) => {
+                    lines.push(`${idx + 1}. ${p.icon || '🎁'} ${p.title}`);
+                });
+            }
+
+            lines.push('');
+            if (freeNumbers.length > 0) {
+                const previewFree = freeNumbers.length > 35
+                    ? `${freeNumbers.slice(0, 35).join(', ')} ... (+${freeNumbers.length - 35} altri)`
+                    : freeNumbers.join(', ');
+                lines.push(`✅ *Numeri liberi:* ${previewFree}`);
+                lines.push('Rispondi qui indicando quanti o quali numeri desideri prenotare!');
+            } else {
+                lines.push('🎉 *Tutti i biglietti sono stati assegnati!*');
+            }
+
+            const winners = appState.prizes.filter(p => p.winnerTicket !== null);
+            if (winners.length > 0) {
+                lines.push('');
+                lines.push('🏆 *Vincitori estratti:*');
+                appState.prizes.forEach((p, idx) => {
+                    if (p.winnerTicket !== null) {
+                        lines.push(`• #${idx + 1} (${p.title}): *${formatTicketNum(p.winnerTicket)}* - ${p.winnerName}`);
+                    }
+                });
+            }
+
+            return lines.join('\n');
+        }
+
+        function refreshWhatsAppMessage() {
+            const textarea = document.getElementById('wa-message-preview');
+            if (textarea) {
+                textarea.value = buildWhatsAppMessage();
+            }
+        }
+
+        function openWhatsAppModal() {
+            const modal = document.getElementById('whatsapp-modal');
+            if (!modal) return;
+            const scheduleInput = document.getElementById('wa-draw-datetime');
+            const savedDateReadable = formatDrawDateReadable(appState.drawDateTime);
+            if (scheduleInput && !scheduleInput.value.trim() && savedDateReadable) {
+                scheduleInput.value = savedDateReadable;
+            }
+            refreshWhatsAppMessage();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function copyWhatsAppMessage() {
+            const textarea = document.getElementById('wa-message-preview');
+            if (!textarea) return;
+            textarea.select();
+            textarea.setSelectionRange(0, textarea.value.length);
+            try {
+                document.execCommand('copy');
+                showToast('Messaggio WhatsApp copiato negli appunti!', 'success');
+            } catch (e) {
+                showToast('Seleziona il testo e copialo manualmente', 'info');
+            }
+        }
+
+        // =========================================================================
+        // 7. ESPORTAZIONE, IMPORTAZIONE E RESET DATI
+        // =========================================================================
+        function exportDataJSON() {
+            try {
+                const dataStr = JSON.stringify(appState, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const safeDept = (appState.departmentName || 'reparto').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+                a.href = url;
+                a.download = `lotteria_natale_${safeDept}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('File di backup esportato!', 'success');
+            } catch (err) {
+                showToast('Errore durante l\'esportazione del backup', 'error');
+            }
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || typeof imported !== 'object' || !Array.isArray(imported.prizes)) {
+                        throw new Error('Formato non valido');
+                    }
+                    appState = { ...defaultState, ...imported };
+                    saveState();
+                    initConfigForm();
+                    renderTicketsGrid();
+                    syncDrawCompletionState();
+                    showToast('Dati importati con successo!', 'success');
+                } catch (err) {
+                    showToast('Errore: il file selezionato non è un backup valido.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function confirmResetAll() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {
+                console.error("Errore durante la rimozione da localStorage:", e);
+            }
+
+            // Azzera completamente tutti i dati (nessun biglietto assegnato, nessun premio residuo, nessun vincitore)
+            appState = {
+                departmentName: '',
+                totalTickets: 60,
+                ticketPrice: 0,
+                drawDateTime: '',
+                allowMultipleWins: false,
+                prizes: [],
+                tickets: {}
+            };
+
+            // Resetta eventuali filtri e ricerche attive
+            const searchInput = document.getElementById('ticket-search-input');
+            const filterSelect = document.getElementById('ticket-filter-select');
+            if (searchInput) searchInput.value = '';
+            if (filterSelect) filterSelect.value = 'all';
+
+            wheelAngle = 0;
+            lastTickIndex = -1;
+
+            saveState();
+            initConfigForm();
+            renderTicketsGrid();
+            syncDrawCompletionState();
+            closeModal('reset-modal');
+            showToast('Tutti i dati sono stati azzerati!', 'info');
+        }
+
+        // =========================================================================
+        // 8. EFFETTI VISIVI FESTIVI (Coriandoli, Neve, Modali e Toast)
+        // =========================================================================
+        function createSnowflakes() {
+            const container = document.getElementById('snow-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const flakes = ['❄', '❅', '❆', '✨'];
+            for (let i = 0; i < 22; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = flakes[i % flakes.length];
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.fontSize = (12 + Math.random() * 14) + 'px';
+                flake.style.animationDuration = (8 + Math.random() * 12) + 's';
+                flake.style.animationDelay = (-Math.random() * 15) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#B91C1C', '#15803D', '#F59E0B', '#FDE68A', '#FFFFFF', '#DC2626'];
+            const pieces = Array.from({ length: 130 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.4,
+                w: 6 + Math.random() * 8,
+                h: 8 + Math.random() * 10,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 5,
+                vy: 2.5 + Math.random() * 4.5,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.2
+            }));
+
+            let frame = 0;
+            function animateConfetti() {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.angle += p.spin;
+                    if (p.y < canvas.height + 30) active = true;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (active && frame < 240) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            requestAnimationFrame(animateConfetti);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-emerald-800 text-white border-emerald-500',
+                error: 'bg-red-800 text-white border-red-500',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all transform translate-y-0 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // =========================================================================
+        // 9. INIZIALIZZAZIONE AL CARICAMENTO PAGINA
+        // =========================================================================
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('section-draw').classList.contains('hidden')) {
+                resizeAndDrawWheel();
+            }
+        });
+
+        window.onload = function() {
+            createSnowflakes();
+            applySharedViewFromUrl();
+            initConfigForm();
+            updateGlobalHeader();
+            updateCountdownDisplays();
+            setInterval(updateCountdownDisplays, 1000);
+            renderTicketsGrid();
+            syncDrawCompletionState();
+        };
+    </script>
+</body>
+</html>
